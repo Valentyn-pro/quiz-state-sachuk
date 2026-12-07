@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-class ProgressText extends StatelessWidget {
-  final int current;
-  final int total;
+import '../state/quiz_scope.dart';
 
-  const ProgressText({super.key, required this.current, required this.total});
+class ProgressText extends StatelessWidget {
+  const ProgressText({super.key});
 
   @override
   Widget build(BuildContext context) {
     debugPrint('build: ProgressText');
-    return Text('Питання $current з $total');
+    final model = QuizScope.of(context);
+    return Text('Питання ${model.current + 1} з ${model.total}');
   }
 }

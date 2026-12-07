@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-class ScoreBadge extends StatelessWidget {
-  final int score;
+import '../state/quiz_scope.dart';
 
-  const ScoreBadge({super.key, required this.score});
+class ScoreBadge extends StatelessWidget {
+  const ScoreBadge({super.key});
 
   @override
   Widget build(BuildContext context) {
     debugPrint('build: ScoreBadge');
+    final score = QuizScope.of(context).score;
     return Padding(
       padding: const EdgeInsets.only(right: 12),
       child: Chip(label: Text('Рахунок: $score')),

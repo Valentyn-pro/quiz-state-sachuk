@@ -1,26 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/question.dart';
-import '../models/questions.dart';
+import '../state/quiz_model.dart';
+import '../state/quiz_scope.dart';
 import '../widgets/option_tile.dart';
 import '../widgets/progress_text.dart';
 import '../widgets/score_badge.dart';
 
 class QuizScreen extends StatefulWidget {
-  final int current;
-  final int score;
-  final bool confirmed;
-  final ValueChanged<int> onAnswer;
-  final VoidCallback onNext;
-
-  const QuizScreen({
-    super.key,
-    required this.current,
-    required this.score,
-    required this.confirmed,
-    required this.onAnswer,
-    required this.onNext,
-  });
+  const QuizScreen({super.key});
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -35,20 +23,16 @@ class _QuizScreenState extends State<QuizScreen> {
     });
   }
 
-  void _confirm() {
-    widget.onAnswer(_selected!);
-  }
-
-  void _next() {
+  void _next(QuizModel model) {
     setState(() {
       _selected = null;
     });
-    widget.onNext();
+    model.next();
   }
 
-  Color? _color(int i, Question q) {
+  Color? _color(int i, Question q, bool confirmed) {
     final cs = Theme.of(context).colorScheme;
-    if (widget.confirmed) {
+    if (confirmed) {
       if (i == q.correct) {
         return Colors.green.shade200;
       }
@@ -66,24 +50,22 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     debugPrint('build: QuizScreen');
-    final q = questions[widget.current];
-    final confirmed = widget.confirmed;
+    final model = QuizScope.of(context);
+    final q = model.question;
+    final confirmed = model.confirmed;
 
     VoidCallback? onPressed;
     if (confirmed) {
-      onPressed = _next;
+      onPressed = () => _next(model);
     } else if (_selected != null) {
-      onPressed = _confirm;
+      onPressed = () => model.answer(_selected!);
     }
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: ProgressText(
-          current: widget.current + 1,
-          total: questions.length,
-        ),
-        actions: [ScoreBadge(score: widget.score)],
+        title: const ProgressText(),
+        actions: const [ScoreBadge()],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -96,7 +78,7 @@ class _QuizScreenState extends State<QuizScreen> {
               OptionTile(
                 text: q.options[i],
                 selected: _selected == i,
-                color: _color(i, q),
+                color: _color(i, q, confirmed),
                 onTap: confirmed ? null : () => _select(i),
               ),
             const SizedBox(height: 16),

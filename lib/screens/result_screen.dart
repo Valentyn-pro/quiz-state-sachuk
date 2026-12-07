@@ -1,30 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/questions.dart';
+import '../state/quiz_scope.dart';
 
 class ResultScreen extends StatelessWidget {
-  final List<int> answers;
-  final VoidCallback onRestart;
-
-  const ResultScreen({
-    super.key,
-    required this.answers,
-    required this.onRestart,
-  });
+  const ResultScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     debugPrint('build: ResultScreen');
-    var score = 0;
-    final mistakes = <int>[];
-    for (var i = 0; i < questions.length; i++) {
-      if (answers[i] == questions[i].correct) {
-        score++;
-      } else {
-        mistakes.add(i);
-      }
-    }
-    final percent = (score * 100 / questions.length).round();
+    final model = QuizScope.of(context);
+    final answers = model.answers;
+    final mistakes = model.mistakes;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -38,10 +25,10 @@ class ResultScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Бали: $score з ${questions.length}',
+              'Бали: ${model.score} з ${model.total}',
               style: textTheme.headlineSmall,
             ),
-            Text('Відсоток: $percent%', style: textTheme.titleMedium),
+            Text('Відсоток: ${model.percent}%', style: textTheme.titleMedium),
             const SizedBox(height: 16),
             Text(
               mistakes.isEmpty ? 'Помилок немає!' : 'Помилки:',
@@ -64,7 +51,7 @@ class ResultScreen extends StatelessWidget {
               ),
             ),
             FilledButton(
-              onPressed: onRestart,
+              onPressed: model.restart,
               child: const Text('Пройти ще раз'),
             ),
           ],
